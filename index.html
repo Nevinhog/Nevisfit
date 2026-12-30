@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#087f5b">
+  <meta name="description" content="NevisFit: hábitos saudáveis, movimento, hidratação, descanso e bem-estar.">
+  <title>NevisFit</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="icon" href="icons/icon-192.png">
+  <style>
+    :root{--bg:#f3f7f5;--surface:#fff;--surface2:#e9f3ee;--text:#17231e;--muted:#718078;--line:#dce8e1;--green:#087f5b;--green2:#10a878;--shadow:0 8px 28px #123b2510;--danger:#b54747}
+    [data-theme="dark"]{--bg:#101815;--surface:#18231e;--surface2:#22332a;--text:#edf7f1;--muted:#9aada2;--line:#304238;--green:#39c995;--green2:#20a879;--shadow:0 8px 28px #0003;--danger:#ff8585}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+    button,input,textarea,select{font:inherit}button{cursor:pointer}.app{max-width:1100px;margin:auto;padding:18px 16px 100px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 22px}.brand{display:flex;align-items:center;gap:10px}.logo{width:42px;height:42px;border-radius:15px;background:linear-gradient(145deg,#0a9b6c,#075b45);display:grid;place-items:center;color:white;font-weight:900;font-size:21px;box-shadow:0 7px 18px #087f5b33}.brand h1{font-size:20px;margin:0;letter-spacing:-.7px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:2px}.header-actions{display:flex;gap:8px}.icon-btn{border:1px solid var(--line);background:var(--surface);color:var(--text);width:40px;height:40px;border-radius:14px}
+    .welcome{margin-bottom:18px}.eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.welcome h2{font-size:clamp(25px,5vw,34px);letter-spacing:-1.2px;margin:6px 0}.welcome p{color:var(--muted);margin:0;line-height:1.5}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:17px;box-shadow:var(--shadow);min-width:0}.span-8{grid-column:span 8}.span-6{grid-column:span 6}.span-4{grid-column:span 4}.span-12{grid-column:span 12}
+    .card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.card h3{font-size:15px;margin:0;letter-spacing:-.2px}.muted{color:var(--muted)}.small{font-size:12px}.hero-card{background:linear-gradient(135deg,#075b45,#0b9b6d);color:#fff;border:0;position:relative;overflow:hidden}.hero-card:after{content:"";position:absolute;width:180px;height:180px;border:1px solid #ffffff22;border-radius:50%;right:-55px;top:-70px;box-shadow:0 0 0 22px #ffffff0a,0 0 0 44px #ffffff08}.hero-card .eyebrow,.hero-card .muted{color:#d0f3e4}.hero-card h3{font-size:19px;margin:5px 0}.hero-card p{font-size:13px;line-height:1.5;max-width:420px}.primary{background:var(--green);color:white;border:0;border-radius:13px;padding:11px 14px;font-weight:750}.hero-card .primary{background:white;color:#075b45}.secondary{background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:650}.ghost{background:transparent;color:var(--green);border:0;font-weight:750;padding:7px}.stat{display:flex;align-items:center;gap:12px}.stat-icon{width:42px;height:42px;border-radius:14px;background:var(--surface2);display:grid;place-items:center;font-size:19px}.stat strong{font-size:21px;display:block}.stat span{font-size:12px;color:var(--muted)}
+    .progress{height:9px;border-radius:99px;background:var(--surface2);overflow:hidden;margin:12px 0 7px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--green2));border-radius:99px}
+    .quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.quick{padding:13px 8px;border:1px solid var(--line);background:var(--surface);border-radius:16px;text-align:center;color:var(--text)}.quick b{display:block;font-size:20px;margin-bottom:5px}.quick span{font-size:11px;color:var(--muted);font-weight:700}
+    .section{display:none}.section.active{display:block}.section-title{margin:8px 0 16px}.section-title h2{font-size:25px;margin:0 0 4px;letter-spacing:-.8px}.section-title p{margin:0;color:var(--muted);font-size:13px}
+    .field{display:flex;flex-direction:column;gap:6px;margin:10px 0}.field label{font-size:12px;font-weight:750;color:var(--muted)}.field input,.field textarea,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);outline:none}.field textarea{min-height:85px;resize:vertical}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .item{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.item:last-child{border-bottom:0}.item strong{font-size:13px}.item small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.tag{font-size:10px;font-weight:800;padding:5px 8px;border-radius:99px;background:var(--surface2);color:var(--green)}
+    .empty{padding:20px;text-align:center;color:var(--muted);font-size:13px}.nav{position:fixed;z-index:10;bottom:0;left:0;right:0;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:flex;justify-content:center}.nav-inner{width:min(700px,100%);display:flex;justify-content:space-around;gap:3px}.nav button{border:0;background:transparent;color:var(--muted);font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 9px;border-radius:12px;min-width:48px}.nav button b{font-size:18px}.nav button.active{background:var(--surface2);color:var(--green)}
+    .notice{background:var(--surface2);border:1px solid var(--line);padding:12px;border-radius:14px;font-size:12px;line-height:1.5;color:var(--muted)}.notice strong{color:var(--text)}.pill-row{display:flex;flex-wrap:wrap;gap:7px}.pill{border:1px solid var(--line);border-radius:99px;padding:7px 10px;background:var(--surface);color:var(--text);font-size:11px}.pill.selected{background:var(--surface2);border-color:var(--green);color:var(--green)}
+    .toast{position:fixed;left:50%;bottom:85px;transform:translateX(-50%);background:#17231e;color:#fff;padding:11px 15px;border-radius:12px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:30;max-width:90%;text-align:center}.toast.show{opacity:1}#walkMap{height:320px;border-radius:16px;border:1px solid var(--line);z-index:1;background:var(--surface2)}.gps-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.gps-stat{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px}.gps-stat strong{display:block;font-size:22px;margin-top:4px}.gps-stat span{font-size:11px;color:var(--muted)}.gps-controls button{flex:1;min-width:110px}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:43px;display:grid;place-items:center;font-size:12px;color:var(--muted)}.day.today{border:2px solid var(--green);color:var(--green);font-weight:900}
+    @media(max-width:700px){.span-8,.span-6,.span-4{grid-column:span 12}.quick-grid{grid-template-columns:repeat(4,1fr)}.app{padding:14px 12px 100px}.card{padding:15px}.quick span{font-size:10px}}
+    @media(max-width:380px){.quick-grid{grid-template-columns:repeat(2,1fr)}.nav button{padding:6px 5px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="logo">N</div><div><h1>NevisFit</h1><small>Seu espaço de bem-estar</small></div></div>
+    <div class="header-actions"><button class="icon-btn" id="themeBtn" aria-label="Alternar tema">◐</button><button class="icon-btn" id="installBtn" aria-label="Instalar aplicativo" hidden>↓</button></div>
+  </header>
+
+  <main>
+    <section class="section active" id="home">
+      <div class="welcome"><div class="eyebrow" id="todayLabel">SEU DIA</div><h2>Vamos cuidar dos seus hábitos.</h2><p>Pequenas escolhas, feitas com calma, ajudam a construir uma rotina saudável.</p></div>
+      <div class="grid">
+        <article class="card hero-card span-8"><div class="eyebrow">NEVISFIT • HOJE</div><h3>Um passo de cada vez.</h3><p>Movimento, alimentação variada, água e descanso. Não precisa fazer tudo perfeitamente para cuidar de si.</p><button class="primary" data-go="activities">Ver atividades</button></article>
+        <article class="card span-4"><div class="card-head"><h3>Hidratação</h3><span>💧</span></div><div class="stat"><div><strong id="waterHome">0</strong><span>registros hoje</span></div></div><div class="progress"><i id="waterBar"></i></div><button class="ghost" data-go="water">Registrar água →</button></article>
+        <article class="card span-4"><div class="card-head"><h3>Movimento</h3><span>🚶</span></div><div class="stat"><div class="stat-icon">🌿</div><div><strong id="moveHome">0</strong><span>atividades registradas</span></div></div></article>
+        <article class="card span-4"><div class="card-head"><h3>Alimentação</h3><span>🥗</span></div><div class="stat"><div class="stat-icon">🍎</div><div><strong id="foodHome">0</strong><span>refeições anotadas</span></div></div></article>
+        <article class="card span-4"><div class="card-head"><h3>Descanso</h3><span>🌙</span></div><div class="stat"><div class="stat-icon">🛌</div><div><strong id="sleepHome">—</strong><span>último registro</span></div></div></article>
+        <article class="card span-12"><div class="card-head"><h3>Acesso rápido</h3><span class="muted small">Escolha uma área</span></div><div class="quick-grid">
+          <button class="quick" data-go="activities"><b>🏃</b><span>Atividades</span></button><button class="quick" data-go="nutrition"><b>🥑</b><span>Nutrição</span></button><button class="quick" data-go="water"><b>💧</b><span>Água</span></button><button class="quick" data-go="sleep"><b>🌙</b><span>Descanso</span></button>
+        </div></article>
+        <article class="card span-12"><div class="card-head"><h3>Um lembrete gentil</h3><span>💚</span></div><p class="muted small">Descansar também faz parte de uma rotina saudável. Não é necessário compensar um dia parado nem manter sequências perfeitas.</p></article>
+      </div>
+    </section>
+
+    <section class="section" id="activities">
+      <div class="section-title"><h2>Atividades</h2><p>Movimento seguro e adequado ao seu momento.</p></div>
+      <div class="grid">
+        <article class="card span-6"><h3>Registrar atividade</h3><div class="field"><label>Atividade</label><select id="activityType"><option>Caminhada</option><option>Alongamento leve</option><option>Dança</option><option>Brincadeira ou esporte</option><option>Exercícios leves em casa</option><option>Outra atividade</option></select></div><div class="field"><label>Duração aproximada (minutos)</label><input id="activityMinutes" type="number" min="1" max="300" placeholder="Ex.: 20"></div><div class="field"><label>Como foi?</label><select id="activityFeeling"><option>Foi tranquilo</option><option>Foi divertido</option><option>Foi desafiador</option><option>Parei para descansar</option></select></div><button class="primary" id="saveActivity">Salvar atividade</button></article>
+        <article class="card span-6"><h3>Ideias de movimento</h3><div class="item"><div><strong>🚶 Caminhada confortável</strong><small>Em local seguro e num ritmo confortável.</small></div></div><div class="item"><div><strong>🧘 Alongamento leve</strong><small>Sem forçar articulações ou sentir dor.</small></div></div><div class="item"><div><strong>🎵 Dançar uma música</strong><small>Movimento também pode ser diversão.</small></div></div><div class="notice">Interrompa uma atividade se sentir dor, tontura ou mal-estar. Peça orientação a um adulto responsável quando necessário.</div></article>
+        <article class="card span-12"><div class="card-head"><h3>Histórico de atividades</h3><span class="tag" id="activityCount">0 registros</span></div><div id="activityList" class="empty">Nenhuma atividade registrada ainda.</div></article>
+      </div>
+    </section>
+
+    <section class="section" id="nutrition">
+      <div class="section-title"><h2>Nutrição</h2><p>Conhecer os alimentos e registrar refeições sem julgamentos.</p></div>
+      <div class="grid">
+        <article class="card span-6"><h3>Diário alimentar</h3><div class="field"><label>Refeição</label><select id="mealType"><option>Café da manhã</option><option>Almoço</option><option>Lanche</option><option>Jantar</option><option>Outra refeição</option></select></div><div class="field"><label>O que você comeu?</label><textarea id="mealText" placeholder="Escreva livremente sobre sua refeição..."></textarea></div><div class="field"><label>Observação opcional</label><input id="mealNote" placeholder="Ex.: comi com a família"></div><button class="primary" id="saveMeal">Registrar refeição</button></article>
+        <article class="card span-6"><h3>Aprender sobre alimentação</h3><div class="item"><div><strong>🥕 Variedade</strong><small>Diferentes alimentos oferecem diferentes nutrientes.</small></div></div><div class="item"><div><strong>🍚 Carboidratos</strong><small>São uma fonte importante de energia para o corpo.</small></div></div><div class="item"><div><strong>🥚 Proteínas</strong><small>Participam do crescimento e da manutenção dos tecidos.</small></div></div><div class="item"><div><strong>🥑 Gorduras</strong><small>Também são importantes para o funcionamento do organismo.</small></div></div><div class="notice"><strong>Sem contador de calorias ou metas de peso.</strong> O diário serve para observar hábitos e aprender, não para avaliar ou restringir refeições.</div></article>
+        <article class="card span-12"><div class="card-head"><h3>Refeições registradas</h3><span class="tag" id="mealCount">0 registros</span></div><div id="mealList" class="empty">Seu diário está vazio por enquanto.</div></article>
+      </div>
+    </section>
+
+    <section class="section" id="water">
+      <div class="section-title"><h2>Hidratação</h2><p>Registre sua água ao longo do dia, sem pressão por metas rígidas.</p></div>
+      <div class="grid"><article class="card span-6"><div class="stat"><div class="stat-icon">💧</div><div><strong id="waterTotal">0</strong><span>registros de água hoje</span></div></div><div class="actions"><button class="primary" id="addWater">+ Registrar um copo</button><button class="secondary" id="undoWater">Desfazer último</button></div><p class="muted small">Um registro representa um copo, mas o tamanho dos copos pode variar. Use como lembrete, não como cobrança.</p></article><article class="card span-6"><h3>Dicas simples</h3><div class="item"><div><strong>Tenha água por perto</strong><small>Deixe uma garrafa acessível quando possível.</small></div></div><div class="item"><div><strong>Observe sua sede</strong><small>As necessidades mudam conforme clima e atividade.</small></div></div><div class="item"><div><strong>Faça pausas</strong><small>Beber água pode fazer parte das pausas da rotina.</small></div></div></article></div>
+    </section>
+
+
+    <section class="section" id="walk">
+      <div class="section-title"><h2>NevisFit Walk</h2><p>Acompanhe suas caminhadas com GPS, sem contador de passos.</p></div>
+      <div class="grid">
+        <article class="card span-12">
+          <div class="card-head"><h3>Mapa da caminhada</h3><span class="tag" id="gpsStatus">GPS desligado</span></div>
+          <div id="walkMap" role="application" aria-label="Mapa da caminhada"></div>
+          <div class="notice" style="margin-top:10px">O GPS precisa de permissão e de uma conexão segura (HTTPS). O mapa usa OpenStreetMap. A precisão pode variar entre aparelhos, prédios e áreas com sinal fraco.</div>
+        </article>
+        <article class="card span-6">
+          <h3>Medições</h3>
+          <div class="gps-stats" style="margin-top:12px">
+            <div class="gps-stat"><span>DISTÂNCIA</span><strong id="gpsDistance">0,00 km</strong></div>
+            <div class="gps-stat"><span>TEMPO</span><strong id="gpsTime">00:00</strong></div>
+            <div class="gps-stat"><span>VELOCIDADE MÉDIA</span><strong id="gpsSpeed">0,0 km/h</strong></div>
+            <div class="gps-stat"><span>PRECISÃO GPS</span><strong id="gpsAccuracy">—</strong></div>
+          </div>
+          <div class="actions gps-controls">
+            <button class="primary" id="gpsStart">Iniciar</button>
+            <button class="secondary" id="gpsPause" disabled>Pausar</button>
+            <button class="secondary" id="gpsFinish" disabled>Finalizar</button>
+          </div>
+          <p class="muted small" id="gpsHint">Ao iniciar, o navegador pedirá autorização para acessar sua localização.</p>
+        </article>
+        <article class="card span-6">
+          <h3>Seu movimento de hoje</h3>
+          <div class="gps-stats" style="margin-top:12px">
+            <div class="gps-stat"><span>DISTÂNCIA REGISTRADA HOJE</span><strong id="gpsTodayDistance">0,00 km</strong></div>
+            <div class="gps-stat"><span>CAMINHADAS CONCLUÍDAS</span><strong id="gpsTodaySessions">0</strong></div>
+          </div>
+          <p class="muted small" style="margin-top:12px">Seu objetivo é manter uma rotina de movimento confortável, não alcançar uma distância obrigatória. Caminhe quando for seguro, faça pausas e respeite seu corpo. Dias de descanso também contam como parte de uma rotina saudável.</p>
+        </article>
+        <article class="card span-6">
+          <h3>Antes de caminhar</h3>
+          <div class="item"><div><strong>Escolha um trajeto conhecido</strong><small>Prefira locais públicos, movimentados e apropriados.</small></div></div>
+          <div class="item"><div><strong>Avise um adulto responsável</strong><small>Conte onde pretende caminhar e combine um horário de retorno.</small></div></div>
+          <div class="item"><div><strong>Não olhe para o celular andando</strong><small>Confira o mapa apenas quando estiver parado em local seguro.</small></div></div>
+          <div class="item"><div><strong>Não siga sugestões automáticas cegamente</strong><small>O mapa não consegue garantir que uma rua seja segura.</small></div></div>
+        </article>
+        <article class="card span-12">
+          <div class="card-head"><h3>Histórico de caminhadas</h3><span class="tag" id="walkCount">0 registros</span></div>
+          <div id="walkHistory" class="empty">Suas caminhadas finalizadas aparecerão aqui.</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="sleep">
+      <div class="section-title"><h2>Sono e descanso</h2><p>O descanso ajuda o corpo e a mente a se recuperarem.</p></div>
+      <div class="grid"><article class="card span-6"><h3>Registrar descanso</h3><div class="field"><label>Como foi seu descanso?</label><select id="sleepQuality"><option>Bom</option><option>Razoável</option><option>Não descansei bem</option><option>Prefiro não avaliar</option></select></div><div class="field"><label>Observação opcional</label><textarea id="sleepNote" placeholder="Como foi sua noite ou seu descanso?"></textarea></div><button class="primary" id="saveSleep">Salvar registro</button></article><article class="card span-6"><h3>Hábitos que podem ajudar</h3><div class="item"><div><strong>🌙 Ter um momento tranquilo</strong><small>Reduzir estímulos antes de dormir pode ajudar.</small></div></div><div class="item"><div><strong>🕰️ Manter alguma regularidade</strong><small>Uma rotina consistente pode facilitar o descanso.</small></div></div><div class="item"><div><strong>🛏️ Preparar o ambiente</strong><small>Um espaço confortável, escuro e silencioso quando possível.</small></div></div></article><article class="card span-12"><h3>Histórico de descanso</h3><div id="sleepList" class="empty">Nenhum registro ainda.</div></article></div>
+    </section>
+
+    <section class="section" id="progress">
+      <div class="section-title"><h2>Meu histórico</h2><p>Acompanhe seus registros, sem notas ou competição.</p></div>
+      <div class="grid"><article class="card span-4"><div class="stat"><div class="stat-icon">🏃</div><div><strong id="progressMoves">0</strong><span>atividades</span></div></div></article><article class="card span-4"><div class="stat"><div class="stat-icon">🍎</div><div><strong id="progressMeals">0</strong><span>refeições</span></div></div></article><article class="card span-4"><div class="stat"><div class="stat-icon">🌙</div><div><strong id="progressSleep">0</strong><span>registros de descanso</span></div></div></article><article class="card span-12"><h3>Últimos registros</h3><div id="recentList" class="empty">Seus registros aparecerão aqui.</div></article></div>
+    </section>
+
+    <section class="section" id="calendar">
+      <div class="section-title"><h2>Calendário</h2><p>Veja o mês e organize seus lembretes pessoais.</p></div>
+      <article class="card"><div class="card-head"><button class="secondary" id="prevMonth">‹</button><h3 id="monthTitle"></h3><button class="secondary" id="nextMonth">›</button></div><div class="calendar" id="calendarGrid"></div><p class="muted small">O calendário é uma visão simples. Um dia sem registro também é um dia válido.</p></article>
+    </section>
+
+    <section class="section" id="assistant">
+      <div class="section-title"><h2>Assistente</h2><p>Ajuda básica sobre as áreas do NevisFit.</p></div>
+      <article class="card"><div class="notice"><strong>Assistente local demonstrativo.</strong> Esta versão responde a dúvidas comuns com conteúdo educativo salvo no aplicativo. Não substitui profissionais de saúde.</div><div class="field"><label>Sua dúvida</label><textarea id="askText" placeholder="Ex.: por que o sono é importante?"></textarea></div><button class="primary" id="askBtn">Perguntar</button><div id="answerBox" class="notice" style="margin-top:14px;display:none"></div></article>
+    </section>
+
+    <section class="section" id="settings">
+      <div class="section-title"><h2>Configurações</h2><p>Seus dados ficam neste dispositivo.</p></div>
+      <div class="grid"><article class="card span-6"><h3>Aparência</h3><p class="muted small">Escolha o tema do aplicativo.</p><div class="actions"><button class="secondary" id="lightTheme">Tema claro</button><button class="secondary" id="darkTheme">Tema escuro</button></div></article><article class="card span-6"><h3>Notificações</h3><p class="muted small">O suporte depende do navegador e das permissões do dispositivo.</p><button class="secondary" id="notifyBtn">Ativar permissão</button><p class="muted small" id="notifyStatus">Permissão ainda não solicitada.</p></article><article class="card span-12"><h3>Backup manual</h3><p class="muted small">Exporte uma cópia dos registros ou importe um backup anterior. Guarde o arquivo em local seguro.</p><div class="actions"><button class="primary" id="exportBtn">Exportar backup</button><label class="secondary" style="display:inline-flex;align-items:center;cursor:pointer">Importar backup<input id="importFile" type="file" accept="application/json" hidden></label></div><div class="notice" style="margin-top:14px">Os dados ficam armazenados localmente neste navegador. Limpar os dados do navegador pode apagá-los. Faça backups regularmente.</div></article><article class="card span-12"><h3>Sobre o NevisFit</h3><p class="muted small">Versão inicial 0.1 • Aplicativo pessoal de hábitos saudáveis.</p><button class="secondary" id="clearBtn">Apagar todos os dados locais</button></article></div>
+    </section>
+  </main>
+</div>
+
+<nav class="nav"><div class="nav-inner">
+  <button class="active" data-section="home"><b>⌂</b>Início</button>
+  <button data-section="activities"><b>🏃</b>Atividade</button>
+  <button data-section="nutrition"><b>🥗</b>Nutrição</button>
+  <button data-section="water"><b>💧</b>Água</button>
+  <button data-section="walk"><b>📍</b>GPS</button>
+  <button data-section="progress"><b>▥</b>Histórico</button>
+  <button data-section="settings"><b>⚙</b>Ajustes</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+(()=>{
+  "use strict";
+  const KEY="nevisfit_v1_data", THEME="nevisfit_theme";
+  const today=()=>new Date().toISOString().slice(0,10);
+  const blank=()=>({activities:[],meals:[],water:[],sleep:[],reminders:[],walks:[]});
+  let data=load(), monthCursor=new Date();
+  function load(){try{return {...blank(),...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){return blank()}}
+  function save(){localStorage.setItem(KEY,JSON.stringify(data));renderAll()}
+  function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+  function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2300)}
+  function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+  function dateLabel(d){return new Date(d+"T12:00:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"short"})}
+  function listHTML(items,empty,mapper){return items.length?items.slice().reverse().map(mapper).join(""):`<div class="empty">${empty}</div>`}
+  function renderAll(){
+    const w=data.water.filter(x=>x.date===today()).length;
+    document.getElementById("waterHome").textContent=w;document.getElementById("waterTotal").textContent=w;document.getElementById("waterBar").style.width=Math.min(w*12,100)+"%";
+    document.getElementById("moveHome").textContent=data.activities.filter(x=>x.date===today()).length;
+    document.getElementById("foodHome").textContent=data.meals.filter(x=>x.date===today()).length;
+    document.getElementById("sleepHome").textContent=data.sleep.length?data.sleep[data.sleep.length-1].quality:"—";
+    document.getElementById("activityCount").textContent=data.activities.length+" registros";
+    document.getElementById("mealCount").textContent=data.meals.length+" registros";
+    document.getElementById("activityList").innerHTML=listHTML(data.activities,"Nenhuma atividade registrada ainda.",x=>`<div class="item"><div><strong>${safe(x.type)}</strong><small>${dateLabel(x.date)} • ${safe(x.minutes)} min • ${safe(x.feeling)}</small></div><button class="ghost" data-delete="activities" data-id="${x.id}">Excluir</button></div>`);
+    document.getElementById("mealList").innerHTML=listHTML(data.meals,"Seu diário está vazio por enquanto.",x=>`<div class="item"><div><strong>${safe(x.type)}</strong><small>${dateLabel(x.date)} • ${safe(x.text)}${x.note?" • "+safe(x.note):""}</small></div><button class="ghost" data-delete="meals" data-id="${x.id}">Excluir</button></div>`);
+    document.getElementById("sleepList").innerHTML=listHTML(data.sleep,"Nenhum registro ainda.",x=>`<div class="item"><div><strong>${safe(x.quality)}</strong><small>${dateLabel(x.date)}${x.note?" • "+safe(x.note):""}</small></div><button class="ghost" data-delete="sleep" data-id="${x.id}">Excluir</button></div>`);
+    document.getElementById("progressMoves").textContent=data.activities.length;document.getElementById("progressMeals").textContent=data.meals.length;document.getElementById("progressSleep").textContent=data.sleep.length;
+    const all=[...data.activities.map(x=>({...x,kind:"Atividade",desc:x.type})),...data.meals.map(x=>({...x,kind:"Refeição",desc:x.type})),...data.sleep.map(x=>({...x,kind:"Descanso",desc:x.quality}))].sort((a,b)=>b.created-a.created).slice(0,12);
+    document.getElementById("recentList").innerHTML=all.length?all.map(x=>`<div class="item"><div><strong>${safe(x.kind)} • ${safe(x.desc)}</strong><small>${dateLabel(x.date)}</small></div><span class="tag">${safe(x.kind)}</span></div>`).join(""):`<div class="empty">Seus registros aparecerão aqui.</div>`;
+    renderCalendar();
+  }
+  function go(name){document.querySelectorAll(".section").forEach(s=>s.classList.toggle("active",s.id===name));document.querySelectorAll("[data-section]").forEach(b=>b.classList.toggle("active",b.dataset.section===name));window.scrollTo({top:0,behavior:"smooth"})}
+  document.addEventListener("click",e=>{
+    const nav=e.target.closest("[data-section]");if(nav)go(nav.dataset.section);
+    const quick=e.target.closest("[data-go]");if(quick)go(quick.dataset.go);
+    const del=e.target.closest("[data-delete]");if(del&&confirm("Excluir este registro?")){const arr=data[del.dataset.delete];data[del.dataset.delete]=arr.filter(x=>x.id!==del.dataset.id);save();toast("Registro excluído.")}
+  });
+  document.getElementById("saveActivity").onclick=()=>{const minutes=Number(document.getElementById("activityMinutes").value);if(!Number.isFinite(minutes)||minutes<1||minutes>300)return toast("Informe uma duração entre 1 e 300 minutos.");data.activities.push({id:id(),date:today(),created:Date.now(),type:document.getElementById("activityType").value,minutes,feeling:document.getElementById("activityFeeling").value});document.getElementById("activityMinutes").value="";save();toast("Atividade registrada.")};
+  document.getElementById("saveMeal").onclick=()=>{const text=document.getElementById("mealText").value.trim();if(!text)return toast("Descreva sua refeição primeiro.");data.meals.push({id:id(),date:today(),created:Date.now(),type:document.getElementById("mealType").value,text,note:document.getElementById("mealNote").value.trim()});document.getElementById("mealText").value="";document.getElementById("mealNote").value="";save();toast("Refeição registrada.")};
+  document.getElementById("addWater").onclick=()=>{data.water.push({id:id(),date:today(),created:Date.now()});save();toast("Registro de água adicionado.")};
+  document.getElementById("undoWater").onclick=()=>{const i=data.water.map(x=>x.date).lastIndexOf(today());if(i<0)return toast("Não há registro de hoje para desfazer.");data.water.splice(i,1);save();toast("Último registro removido.")};
+  document.getElementById("saveSleep").onclick=()=>{data.sleep.push({id:id(),date:today(),created:Date.now(),quality:document.getElementById("sleepQuality").value,note:document.getElementById("sleepNote").value.trim()});document.getElementById("sleepNote").value="";save();toast("Descanso registrado.")};
+  const themeApply=t=>{document.documentElement.dataset.theme=t;localStorage.setItem(THEME,t)};
+  themeApply(localStorage.getItem(THEME)||"light");document.getElementById("themeBtn").onclick=()=>themeApply(document.documentElement.dataset.theme==="dark"?"light":"dark");document.getElementById("lightTheme").onclick=()=>themeApply("light");document.getElementById("darkTheme").onclick=()=>themeApply("dark");
+  document.getElementById("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify({app:"NevisFit",version:1,exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="nevisfit-backup-"+today()+".json";a.click();URL.revokeObjectURL(a.href);toast("Backup exportado.")};
+  document.getElementById("importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!obj.data||!Array.isArray(obj.data.activities)||!Array.isArray(obj.data.meals))throw Error();if(!confirm("Importar este backup? Os dados atuais serão substituídos."))return;data={...blank(),...obj.data,walks:Array.isArray(obj.data.walks)?obj.data.walks:[]};save();renderWalkHistory();toast("Backup importado.")}catch(err){toast("Arquivo de backup inválido.")}e.target.value=""};
+  document.getElementById("clearBtn").onclick=()=>{if(confirm("Tem certeza? Todos os registros locais serão apagados permanentemente.")){data=blank();save();toast("Dados locais apagados.")}};
+  document.getElementById("askBtn").onclick=()=>{const q=document.getElementById("askText").value.toLowerCase();let a="Posso ajudar com informações gerais sobre hábitos saudáveis. Para orientações pessoais de saúde, converse com um profissional qualificado e um adulto responsável.";if(/sono|dorm|descans/.test(q))a="O sono apoia a memória, o humor, a aprendizagem e o desenvolvimento. Uma rotina tranquila e horários relativamente regulares podem ajudar.";else if(/água|agua|hidrata/.test(q))a="A água participa de várias funções do organismo. Tenha água disponível e considere sede, clima e atividade. As necessidades variam de pessoa para pessoa.";else if(/caloria|emagrec|peso|dieta/.test(q))a="O NevisFit não define metas de calorias, peso ou dietas restritivas. Na adolescência, necessidades nutricionais são individuais e devem ser avaliadas por um nutricionista ou profissional de saúde.";else if(/proteína|proteina/.test(q))a="Proteínas participam do crescimento e da manutenção dos tecidos. Elas aparecem em alimentos variados, como feijões, ovos, leite, carnes, tofu e outros.";else if(/exerc|atividade|caminh/.test(q))a="Movimento pode ser caminhada, dança, brincadeira, esporte ou alongamento confortável. Respeite seus limites e pare se sentir dor ou mal-estar.";const box=document.getElementById("answerBox");box.textContent=a;box.style.display="block"};
+  document.getElementById("notifyBtn").onclick=async()=>{if(!("Notification"in window)){document.getElementById("notifyStatus").textContent="Este navegador não oferece notificações.";return}const p=await Notification.requestPermission();document.getElementById("notifyStatus").textContent="Permissão: "+p;toast(p==="granted"?"Notificações permitidas.":"Permissão não concedida.")};
+  function renderCalendar(){const y=monthCursor.getFullYear(),m=monthCursor.getMonth();document.getElementById("monthTitle").textContent=new Date(y,m,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"});const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),names=["D","S","T","Q","Q","S","S"];let out=names.map(n=>`<div class="day"><b>${n}</b></div>`).join("");for(let i=0;i<first;i++)out+='<div class="day" style="opacity:.25"></div>';for(let d=1;d<=days;d++){const dt=new Date(y,m,d).toISOString().slice(0,10);out+=`<div class="day ${dt===today()?"today":""}">${d}</div>`}document.getElementById("calendarGrid").innerHTML=out}
+  document.getElementById("prevMonth").onclick=()=>{monthCursor.setMonth(monthCursor.getMonth()-1);renderCalendar()};document.getElementById("nextMonth").onclick=()=>{monthCursor.setMonth(monthCursor.getMonth()+1);renderCalendar()};
+  const now=new Date();document.getElementById("todayLabel").textContent=now.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"}).toUpperCase();
+  let deferredPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;document.getElementById("installBtn").hidden=false});document.getElementById("installBtn").onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null}else toast("Use o menu do navegador e escolha instalar/adicionar à tela inicial.")};
+  if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}))}
+
+  // GPS walk tracking. Coordinates are kept in memory during a session and saved locally only on finish.
+  let gpsMap=null,gpsLayer=null,gpsWatch=null,gpsActive=false,gpsPaused=false,gpsPoints=[],gpsMeters=0,gpsStarted=0,gpsElapsedBeforePause=0,gpsTimer=null,lastGpsPoint=null;
+  const haversine=(a,b)=>{const R=6371000,rad=x=>x*Math.PI/180,dLat=rad(b.lat-a.lat),dLon=rad(b.lng-a.lng),v=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(v))};
+  const fmtTime=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+  function initGpsMap(){
+    if(gpsMap||!window.L)return;
+    gpsMap=L.map("walkMap").setView([-23.29,-49.97],14);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(gpsMap);
+    gpsLayer=L.polyline([],{color:"#10a878",weight:5}).addTo(gpsMap);
+  }
+  function gpsUi(){
+    document.getElementById("gpsDistance").textContent=(gpsMeters/1000).toFixed(2).replace(".",",")+" km";
+    const elapsed=gpsActive?(gpsPaused?gpsElapsedBeforePause:Math.floor((Date.now()-gpsStarted)/1000)):gpsElapsedBeforePause;
+    document.getElementById("gpsTime").textContent=fmtTime(elapsed);
+    const hours=elapsed/3600, speed=hours>0?gpsMeters/1000/hours:0;
+    document.getElementById("gpsSpeed").textContent=speed.toFixed(1).replace(".",",")+" km/h";
+    document.getElementById("gpsStatus").textContent=gpsActive?(gpsPaused?"Pausado":"Gravando"):"GPS desligado";
+    document.getElementById("gpsStart").disabled=gpsActive&&!gpsPaused;
+    document.getElementById("gpsPause").disabled=!gpsActive;
+    document.getElementById("gpsPause").textContent=gpsPaused?"Continuar":"Pausar";
+    document.getElementById("gpsFinish").disabled=!gpsActive;
+  }
+  function gpsTick(){gpsUi()}
+  function stopGpsWatch(){if(gpsWatch!==null&&navigator.geolocation)navigator.geolocation.clearWatch(gpsWatch);gpsWatch=null}
+  function startGpsWatch(){
+    if(!navigator.geolocation){toast("Este aparelho ou navegador não oferece GPS.");return}
+    gpsWatch=navigator.geolocation.watchPosition(pos=>{
+      if(!gpsActive||gpsPaused)return;
+      const c={lat:pos.coords.latitude,lng:pos.coords.longitude,accuracy:pos.coords.accuracy};
+      document.getElementById("gpsAccuracy").textContent=Math.round(c.accuracy)+" m";
+      // Reject poor fixes and implausible jumps to reduce GPS noise.
+      if(c.accuracy>60)return;
+      if(lastGpsPoint){const d=haversine(lastGpsPoint,c);if(d<3||d>150)return;gpsMeters+=d}
+      lastGpsPoint=c;gpsPoints.push([c.lat,c.lng]);
+      if(gpsLayer)gpsLayer.setLatLngs(gpsPoints);
+      if(gpsMap){gpsMap.setView([c.lat,c.lng],Math.max(gpsMap.getZoom(),16));}
+      gpsUi();
+    },err=>{
+      const messages={1:"Permissão de localização negada.",2:"Localização indisponível.",3:"Tempo esgotado ao obter localização."};
+      document.getElementById("gpsHint").textContent=messages[err.code]||"Não foi possível obter o GPS.";
+      toast(messages[err.code]||"Erro de GPS.");
+    },{enableHighAccuracy:true,maximumAge:1000,timeout:15000});
+  }
+  function startGps(){
+    if(!window.isSecureContext){toast("GPS exige HTTPS ou localhost. Publique o app em hospedagem HTTPS.");return}
+    if(!navigator.geolocation){toast("GPS não disponível neste navegador.");return}
+    if(!gpsActive){gpsPoints=[];gpsMeters=0;gpsElapsedBeforePause=0;gpsStarted=Date.now();lastGpsPoint=null;if(gpsLayer)gpsLayer.setLatLngs([])}
+    else if(gpsPaused){gpsStarted=Date.now()-gpsElapsedBeforePause*1000;gpsPaused=false}
+    gpsActive=true;gpsPaused=false;document.getElementById("gpsHint").textContent="Caminhada em andamento. Mantenha o aplicativo aberto para melhor acompanhamento.";
+    startGpsWatch();clearInterval(gpsTimer);gpsTimer=setInterval(gpsTick,1000);gpsUi();
+  }
+  function pauseGps(){
+    if(!gpsActive)return;
+    if(!gpsPaused){gpsElapsedBeforePause=Math.floor((Date.now()-gpsStarted)/1000);gpsPaused=true;stopGpsWatch();clearInterval(gpsTimer)}
+    else{startGps()}
+    gpsUi();
+  }
+  function finishGps(){
+    if(!gpsActive)return;
+    const elapsed=gpsPaused?gpsElapsedBeforePause:Math.floor((Date.now()-gpsStarted)/1000);
+    stopGpsWatch();clearInterval(gpsTimer);
+    const entry={id:id(),date:today(),created:Date.now(),meters:Math.round(gpsMeters),seconds:elapsed,points:gpsPoints.slice()};
+    if(entry.meters>=10)data.walks.push(entry);
+    gpsActive=false;gpsPaused=false;gpsElapsedBeforePause=elapsed;lastGpsPoint=null;gpsUi();renderWalkHistory();save();
+    document.getElementById("gpsHint").textContent="Caminhada finalizada. O resumo foi salvo neste dispositivo.";
+    toast(entry.meters>=10?"Caminhada salva no histórico.":"Caminhada muito curta para salvar.");
+  }
+  function renderWalkHistory(){
+    const walks=data.walks||[];
+    const todayWalks=walks.filter(x=>x.date===today());
+    const todayMeters=todayWalks.reduce((sum,x)=>sum+(Number(x.meters)||0),0);
+    const todayDistance=document.getElementById("gpsTodayDistance");
+    const todaySessions=document.getElementById("gpsTodaySessions");
+    if(todayDistance)todayDistance.textContent=(todayMeters/1000).toFixed(2).replace(".",",")+" km";
+    if(todaySessions)todaySessions.textContent=String(todayWalks.length);
+    const el=document.getElementById("walkHistory");document.getElementById("walkCount").textContent=walks.length+" registros";
+    el.innerHTML=listHTML(data.walks||[],"Suas caminhadas finalizadas aparecerão aqui.",x=>`<div class="item"><div><strong>🚶 ${(x.meters/1000).toFixed(2).replace(".",",")} km</strong><small>${dateLabel(x.date)} • ${fmtTime(x.seconds)} • média ${x.seconds?(x.meters/1000/(x.seconds/3600)).toFixed(1):"0,0"} km/h</small></div><button class="ghost" data-walk-show="${x.id}">Ver mapa</button><button class="ghost" data-walk-delete="${x.id}">Excluir</button></div>`);
+  }
+  document.getElementById("gpsStart").onclick=()=>{initGpsMap();startGps()};
+  document.getElementById("gpsPause").onclick=pauseGps;
+  document.getElementById("gpsFinish").onclick=finishGps;
+  document.addEventListener("click",e=>{
+    const show=e.target.closest("[data-walk-show]");
+    if(show){const w=(data.walks||[]).find(x=>x.id===show.dataset.walkShow);if(w&&w.points?.length){go("walk");initGpsMap();gpsLayer.setLatLngs(w.points);gpsMap.fitBounds(gpsLayer.getBounds(),{padding:[20,20]});toast("Percurso carregado no mapa.")}}
+    const del=e.target.closest("[data-walk-delete]");
+    if(del&&confirm("Excluir esta caminhada e seu trajeto salvo?")){data.walks=data.walks.filter(x=>x.id!==del.dataset.walkDelete);save();renderWalkHistory();toast("Caminhada excluída.")}
+  });
+  const originalGo=go;
+  go=(name)=>{originalGo(name);if(name==="walk"){setTimeout(()=>{initGpsMap();if(gpsMap)gpsMap.invalidateSize()},120);renderWalkHistory()}};
+
+  renderAll();renderWalkHistory();
+})();
+</script>
+</body>
+</html>
